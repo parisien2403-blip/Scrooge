@@ -87,7 +87,21 @@ addEventListener('resize',()=>{if(VAL)valise()});
 const GOUTS={pudding:'Noir, dense, brûlant. J’ai vécu soixante ans sans ça. Soixante ans !',marrons:'Aïe ! Chaud ! … Et voilà, je me suis encore brûlé la langue.',pain:'Il y avait onze raisins. Je ne compte pas, je constate.',miche:'Une bouchée de ceci, et l’on comprend pourquoi les gens se battent pour le pain.',tourte:'Cinquième année. Ma chance tient toujours.',hareng:'Il me suivra jusqu’à demain, celui-là.',huitres:'On dirait la mer, en beaucoup plus poli.',soupe:'La cuillère tient debout. C’est à cela qu’on reconnaît les bonnes maisons.',bishop:'Hou ! Voilà qui réchaufferait même Marley.'};
 // --- Timmy suit Scrooge
 async function joindre(){if(!V.tim)return;await Promise.all(['g_timmy','m_timmy'].map(n=>sprite(n).then(s=>S[n]=s)));TIM={n:'timmy',x:P.x-.8,y:P.y,cz:P.z,d:0,ph:0,i:3,tr:0,go:0,pas:'m_timmy',fixe:'g_timmy',q:[]};const h=sol(TIM.x,TIM.y,P.z,0);if(h===null){TIM.x=P.x;TIM.y=P.y+.05}}
-function suit(dt){if(!TIM)return;const q=TIM.q,l=q[q.length-1];if(!l||Math.hypot(P.x-l[0],P.y-l[1])>.12)q.push([P.x,P.y,P.z]);TIM.go=0;let reste=Math.hypot(P.x-TIM.x,P.y-TIM.y);if(reste>6){TIM.x=P.x;TIM.y=P.y+.05;TIM.cz=P.z;TIM.q=[];return}if(reste<1.15||!q.length)return;const v=(reste>2.2?3.7:2.9)*dt;let p=v;while(p>0&&q.length){const[a,b,c]=q[0],dx=a-TIM.x,dy=b-TIM.y,d=Math.hypot(dx,dy);if(d<=p){TIM.x=a;TIM.y=b;TIM.cz=c;q.shift();p-=d;if(d>.001)cap(TIM,dx,dy,dt)}else{TIM.x+=dx/d*p;TIM.y+=dy/d*p;TIM.cz+=(c-TIM.cz)*Math.min(1,dt*10);cap(TIM,dx,dy,dt);p=0}}TIM.go=1;TIM.ph+=dt*2.1}
+// il marche exactement sur la trace de Scrooge, à distance constante : la vitesse monte et descend en douceur, jamais d'arrêt-départ
+function suit(dt){const t=TIM;if(!t||!dt)return;const q=t.q;if(Math.hypot(P.x-t.x,P.y-t.y)>6){Object.assign(t,{x:P.x,y:P.y+.05,cz:P.z,q:[],v:0,go:0});return}
+  const l=q[q.length-1];if(!l||Math.hypot(P.x-l[0],P.y-l[1])>.05)q.push([P.x,P.y,P.z]);
+  const vp=Math.hypot(P.x-(t.px??P.x),P.y-(t.py??P.y))/dt;t.px=P.x;t.py=P.y;t.vp=(t.vp||0)+((vp>9?0:vp)-(t.vp||0))*Math.min(1,dt*7);
+  // longueur de la trace entre lui et Scrooge
+  let L=0,a=t.x,b=t.y;for(const c of q){L+=Math.hypot(c[0]-a,c[1]-b);a=c[0];b=c[1]}L+=Math.hypot(P.x-a,P.y-b);
+  // Scrooge revient sur ses pas : inutile de refaire tout le détour
+  const D=Math.hypot(P.x-t.x,P.y-t.y);if(L>D*1.35+.15&&D<2.6&&Math.abs(t.cz-P.z)<.4&&(D<.8||libre(t.x,t.y,t.cz,P.x,P.y))){t.q=[[P.x,P.y,P.z]];L=D}const f=t.q;
+  if(!t.go&&L>1.45)t.go=1;let veut=t.go?Math.max(0,Math.min(5.2,t.vp+(L-1.2)*2.2,(L-.5)*4.5)):0;if(t.go&&t.vp<.15&&L<1.3)veut=0;t.v=(t.v||0)+(veut-(t.v||0))*Math.min(1,dt*(veut<t.v?9:6));
+  if(t.v<.12&&veut<.12){t.v=0;if(t.go){if(!t.fige)t.ph=Math.floor(t.ph*2)/2+.36;t.fige=(t.fige||0)+dt;if(t.fige>.28)t.go=t.fige=0}return}t.fige=0;
+  let p=t.v*dt;const q0=p;while(p>0&&f.length){const[x,y,z]=f[0],dx=x-t.x,dy=y-t.y,d=Math.hypot(dx,dy);if(d<=p){t.x=x;t.y=y;t.cz=z;f.shift();p-=d}else{const k=p/d;t.x+=dx*k;t.y+=dy*k;t.cz+=(z-t.cz)*k;p=0}}
+  // il regarde un peu plus loin devant lui, et ne change de profil que si le virage est franc
+  let r=.45,x=t.x,y=t.y;for(const c of f){const d=Math.hypot(c[0]-x,c[1]-y);if(d>=r){x+=(c[0]-x)*r/d;y+=(c[1]-y)*r/d;break}r-=d;x=c[0];y=c[1]}
+  const dx=x-t.x,dy=y-t.y;t.tr+=dt;if(Math.hypot(dx,dy)>.08){const an=Math.atan2(dx,-dy)/(Math.PI/4);let e=((an-t.d+12)%8+8)%8-4;if(Math.abs(e)>.68&&t.tr>.09){t.d=(t.d+Math.sign(e)+8)&7;t.tr=0}}
+  t.ph+=(q0>0?t.v:0)*dt*.72}
 function cap(o,dx,dy,dt){const v=Math.round(Math.atan2(dx,-dy)/(Math.PI/4))&7;o.tr+=dt;const e=((v-o.d+12)&7)-4;if(e&&o.tr>.07){o.d=(o.d+Math.sign(e)+8)&7;o.tr=0}}
 // --- qui est là, et quand
 const ET=id=>ETAPES.findIndex(e=>e.id===id);
