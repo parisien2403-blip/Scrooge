@@ -23,19 +23,26 @@ const portrait=n=>DESSINS.has(n)?'a/d_'+(n==='bonscrooge'?'scrooge':n)+'.webp':'
 const buste=n=>mem[n]||(mem[n]=new Promise(r=>{const i=new Image;i.onload=()=>(i.decode?i.decode():Promise.resolve()).then(()=>r(true),()=>r(true));i.onerror=()=>r(false);i.src=portrait(n)}));
 const TAILLE={timmy:.93,ignorance:.80,misere:.80,lily:.78,allumettes:.84,orphelin:.76,pip:.76,timothy:.80,edward:.78,ecolier:.78,fanny:.9,present:1.12,futur:1.08,passe:.92};
 let suivant=null;
-function pose(cote,n){const e=$(cote==='g'?'pg':'pd');if(e.dataset.n!==(n||'')){e.dataset.n=n||'';e.classList.remove('la');if(n)buste(n).then(ok=>{if(e.dataset.n!==n)return;e.style.backgroundImage=ok?`url(${portrait(n)})`:'none';const ds=DESSINS.has(n);e.classList.toggle('dessin',ds);e.style.setProperty('--s',cote==='g'?(ds&&!DROITE.has(n)?-1:1):(ds&&!DROITE.has(n)?1:-1));e.style.setProperty('--h',TAILLE[n]||1);requestAnimationFrame(()=>e.classList.add('la'))})}}
+// chaque portrait est une vraie image, décodée avant d'être montrée ; l'ancien ne part que lorsque le nouveau est posé
+const VUE={g:null,d:null},VEUT={g:'',d:''};
+function pose(cote,n){n=n||'';if(VEUT[cote]===n)return;VEUT[cote]=n;const z=$(cote==='g'?'pg':'pd'),part=v=>{if(!v)return;v.classList.add('part');setTimeout(()=>v.remove(),480)};if(!n){part(VUE[cote]);VUE[cote]=null;return}
+  const ds=DESSINS.has(n),v=document.createElement('div'),m=new Image,i=document.createElement('i'),b=document.createElement('b');v.className='vue '+(ds?'dessin':'trois')+((cote==='g'?ds&&!DROITE.has(n):!(ds&&!DROITE.has(n)))?' mir':'');v.dataset.n=n;v.style.setProperty('--h',TAILLE[n]||1);if(ds)b.append(m);else{const u=document.createElement('u');u.append(m);b.append(u)}i.append(b);v.append(i);m.src=portrait(n);
+  const montre=()=>{if(VEUT[cote]!==n)return;const a=VUE[cote];VUE[cote]=v;v.classList.toggle('parle',PARLE===n);z.append(v);v.offsetWidth;v.classList.add('la');part(a)};(m.decode?m.decode():new Promise(r=>m.onload=r)).then(montre,montre)}
+let PARLE='';const vueDe=n=>[VUE.g,VUE.d].find(v=>v&&v.dataset.n===n);
+// le balancement de celui qui parle s'arrête à la fin d'un mouvement, sans à-coup
+const cause=(n,oui)=>{for(const v of[VUE.g,VUE.d]){if(!v)continue;if(oui&&v.dataset.n===n){v.stop_=0;v.classList.add('cause')}else if(v.classList.contains('cause')&&!v.stop_){v.stop_=1;v.addEventListener('animationiteration',()=>{if(v.stop_)v.classList.remove('cause')},{once:true})}}};
 const attendTape=()=>new Promise(r=>suivant=r);
 // qui parle à qui : Scrooge est toujours à gauche ; Timmy n'y passe que s'il s'adresse à quelqu'un d'autre que lui
 const aQui=(L,i)=>{const[n,t]=L[i],av=i?L[i-1][0]:null,ap=i<L.length-1?L[i+1][0]:null,autre=x=>x&&x!==S_&&x!==T_;let p=null;for(let k=i-1;k>=0&&!p;k--)if(autre(L[k][0]))p=L[k][0];for(let k=i+1;k<L.length&&!p;k++)if(autre(L[k][0]))p=L[k][0];
   if(n===T_)return /Mr Scrooge|tout bas/.test(t)||av===S_||ap===S_||!p?S_:p;if(n===S_)return av===T_?T_:autre(av)?av:ap||null;return av===T_&&aQui(L,i-1)===n?T_:S_};
 const faceAFace=(L,i)=>{const n=L[i][0],a=aQui(L,i);return n===S_?[S_,a]:n===T_?(a===S_?[S_,T_]:[T_,a]):[a,n]};
 // la boîte ne se ferme qu'un court instant après la dernière réplique : si une autre suit, rien ne clignote
-let fermeT=0;const fermeDit=()=>{clearTimeout(fermeT);fermeT=setTimeout(()=>{$('dial').classList.remove('on','pret');pose('g',null);pose('d',null)},170)};
+let fermeT=0;const fermeDit=()=>{clearTimeout(fermeT);fermeT=setTimeout(()=>{$('dial').classList.remove('on','pret');fermeT=setTimeout(()=>{pose('g',null);pose('d',null)},260)},240)};
 async function dit(...L){const box=$('dial'),avant=PAUSE;PAUSE=1;clearTimeout(fermeT);box.classList.add('on');const qui=[...new Set(L.map(l=>l[0]))];qui.forEach(buste);
   for(let q=0;q<L.length;q++){const[n,t]=L[q],[g,d]=faceAFace(L,q);
-    pose('g',g);pose('d',d);$('pg').classList.toggle('parle',n===g);$('pd').classList.toggle('parle',n===d);$('nom').textContent=LES[n]||n;$('nom').className=n===g?'g':'d';const z=$('dit');z.textContent=t.slice(0,2);
-    let fini=false,i=0,bouche=0;const e=n===g?$('pg'):$('pd');const muet=n==='futur';const tic=setInterval(()=>{i+=2;z.textContent=t.slice(0,i);bouche++;if(!muet)e.style.setProperty('--f',bouche%4<2?0:2);if(i>=t.length){clearInterval(tic);fini=true;e.style.setProperty('--f',0);box.classList.add('pret')}},34);box.classList.remove('pret');
-    await attendTape();if(!fini){clearInterval(tic);z.textContent=t;e.style.setProperty('--f',0);box.classList.add('pret');await attendTape()}}
+    PARLE=n;pose('g',g);pose('d',d);for(const v of[VUE.g,VUE.d])if(v)v.classList.toggle('parle',v.dataset.n===n);$('nom').textContent=LES[n]||n;$('nom').className=n===g?'g':'d';const z=$('dit'),vu=document.createElement('span'),reste=document.createElement('s'),ecrit=i=>{vu.textContent=t.slice(0,i);reste.textContent=t.slice(i)};ecrit(2);z.replaceChildren(vu,reste);
+    let fini=false,i=0,bouche=0;const muet=n==='futur',f=x=>{const e=vueDe(n);if(e&&!DESSINS.has(n))e.style.setProperty('--f',x)};const tic=setInterval(()=>{i+=2;ecrit(i);if(!muet){f(bouche++%4<2?0:2);cause(n,1)}if(i>=t.length){clearInterval(tic);fini=true;f(0);cause(n,0);box.classList.add('pret')}},34);box.classList.remove('pret');
+    await attendTape();if(!fini){clearInterval(tic);ecrit(t.length);f(0);cause(n,0);box.classList.add('pret');await attendTape()}}
   suivant=null;box.classList.remove('pret');fermeDit();PAUSE=avant}
 function demande(l){return new Promise(r=>{const b=$('choix'),av=PAUSE,ouvert=$('dial').classList.contains('on');PAUSE=1;clearTimeout(fermeT);b.innerHTML='';l.forEach((t,i)=>{const k=document.createElement('button');k.textContent=t;k.onclick=()=>{b.classList.remove('on');if(ouvert)fermeDit();PAUSE=av;r(i)};b.append(k)});b.classList.add('on')})}
 async function bavarde(n){const m=MOTS[n];if(!m)return dit([n,'Joyeux Noël, Mr Scrooge.']);const l=m[V.et>1&&!V.matin?1:0]||m[0];if(V.matin)return dit([n,l[0]],[S_,'Joyeux Noël à vous. Et que Dieu nous bénisse, tous, sans oublier personne.']);V.vu['p_'+n]=1;await dit([n,l[0]])}
