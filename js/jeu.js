@@ -119,10 +119,11 @@ function dessine(){gl.viewport(0,0,cv.width,cv.height);gl.bindBuffer(gl.ARRAY_BU
   u=use(pGL);gl.uniform1i(u.dep,1);gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1f(u.mode,0);(D.cam.lights||[]).forEach((l,i)=>{const p=M.warp?(()=>{const w=M.warp;M.warp=null;const r=proj(l[0],l[1],l[2]);M.warp=w;return r})():proj(l[0],l[1],l[2]);if(p.d<.5)return;const f=.5+.26*Math.sin(T*2.3+i*1.9)+.16*Math.sin(T*5.1+i*3.1)+.08*Math.sin(T*11+i*5.3),r=p.k*(.55+l[3]*.75);gl.uniform4f(u.col,1,.47,.13,(.03+.075*f)*Math.min(1.2,l[3]));gl.uniform1f(u.z,p.d-.6);R(u,p.u-r/2,p.v-r,r,r*2)});
   if(M.neige){u=use(pSN);gl.bindBuffer(gl.ARRAY_BUFFER,snow);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform1f(u.T,T);gl.uniform2f(u.dc,cx,cy);gl.uniform1f(u.px,cv.height/620);gl.drawArrays(gl.POINTS,0,NS)}
   $('noir').style.opacity=fade<.01?0:fade}
-function taille(){const d=Math.min(devicePixelRatio||1,2),h=Math.min(innerHeight*d,1080),k=h/innerHeight;cv.width=Math.max(2,Math.round(innerWidth*k));cv.height=Math.max(2,Math.round(h));if(M)cx=-1}
-addEventListener('resize',taille);taille();let av=0;function boucle(t){const dt=Math.min(.05,(t-av)/1000||0);av=t;tick(dt);if(M&&D)dessine();requestAnimationFrame(boucle)}requestAnimationFrame(boucle);
+let finesse=0,lent=0,nl=0;// image automatique : baisse d'un cran si l'appareil peine
+function taille(){const Q=REG.q==='haute'?[3,1440]:REG.q==='legere'?[1.5,600]:[2,[1080,820,620][finesse]],d=Math.min(devicePixelRatio||1,Q[0]),h=Math.min(innerHeight*d,Q[1]),k=h/innerHeight;cv.width=Math.max(2,Math.round(innerWidth*k));cv.height=Math.max(2,Math.round(h));if(M)cx=-1}
+addEventListener('resize',taille);taille();let av=0;function boucle(t){const dt=Math.min(.05,(t-av)/1000||0);av=t;if(lance&&!PAUSE&&!busy&&!CINEMA&&M&&D&&REG.q==='auto'&&finesse<2){lent+=dt;if(++nl>=120){if(lent/nl>.036){finesse++;taille()}lent=nl=0}}tick(dt);if(M&&D)dessine();requestAnimationFrame(boucle)}requestAnimationFrame(boucle);
 // musique des promenades, en boucle ; se tait quand on quitte l'écran
-const son=new Audio('son/minuit.mp3');son.loop=true;son.preload='auto';son.volume=.7;const joue=()=>{if(lance&&!document.hidden)son.play().catch(()=>addEventListener('pointerdown',joue,{once:true}))};
+const son=new Audio('son/minuit.mp3');son.loop=true;son.preload='auto';noteReg();const joue=()=>{if(lance&&!document.hidden)son.play().catch(()=>addEventListener('pointerdown',joue,{once:true}))};
 document.addEventListener('visibilitychange',()=>document.hidden?son.pause():joue());
 async function jouer(neuf){if(lance)return;lance=true;son_.ok();joue();const g=!neuf&&memo.lit();$('titre').classList.add('parti');document.body.classList.add('enjeu');
   if(g&&g.v){Object.assign(V,g.v);rafraichit();await entre(MAPS[g.m]?g.m:'comptoir',g.x,g.y);titreLieu();return}
