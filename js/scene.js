@@ -20,13 +20,16 @@ const mem={};
 const DESSINS=new Set('pain jouets misere ignorance poissonniere marrons fleuriste bob passe present futur vieux allumettes bequille orphelin vielle vieille omalley briggs perkins marley bonscrooge beatrice clara barnabe agatha thomas arthur silas charles martha ada edward timmy pip lily timothy coldwell garrick fitzroy nellie'.split(' ')),DROITE=new Set('jouets bequille briggs perkins clara martha nellie fitzroy coldwell'.split(' '));
 const portrait=n=>DESSINS.has(n)?'a/d_'+(n==='bonscrooge'?'scrooge':n)+'.webp':'a/p_'+n+'.webp';
 const buste=n=>mem[n]||(mem[n]=new Promise(r=>{const i=new Image;i.onload=()=>r(true);i.onerror=()=>r(false);i.src=portrait(n)}));
-const TAILLE={timmy:.86,ignorance:.80,misere:.80,lily:.78,allumettes:.84,orphelin:.76,pip:.76,timothy:.80,edward:.78,ecolier:.78,fanny:.9,present:1.12,futur:1.08,passe:.92};
-const estGauche=n=>n===S_||(n===T_&&DUO!==S_);let DUO=null,suivant=null;
+const TAILLE={timmy:.93,ignorance:.80,misere:.80,lily:.78,allumettes:.84,orphelin:.76,pip:.76,timothy:.80,edward:.78,ecolier:.78,fanny:.9,present:1.12,futur:1.08,passe:.92};
+let suivant=null;
 function pose(cote,n){const e=$(cote==='g'?'pg':'pd');if(e.dataset.n!==(n||'')){e.dataset.n=n||'';e.classList.remove('la');if(n)buste(n).then(ok=>{if(e.dataset.n!==n)return;e.style.backgroundImage=ok?`url(${portrait(n)})`:'none';const ds=DESSINS.has(n);e.classList.toggle('dessin',ds);e.style.setProperty('--s',cote==='g'?(ds&&!DROITE.has(n)?-1:1):(ds&&!DROITE.has(n)?1:-1));e.style.setProperty('--h',TAILLE[n]||1);requestAnimationFrame(()=>e.classList.add('la'))})}}
 const attendTape=()=>new Promise(r=>suivant=r);
+// qui parle à qui : Scrooge est toujours à gauche ; Timmy n'y passe que s'il s'adresse à quelqu'un d'autre que lui
+const aQui=(L,i)=>{const[n,t]=L[i],av=i?L[i-1][0]:null,ap=i<L.length-1?L[i+1][0]:null,autre=x=>x&&x!==S_&&x!==T_;let p=null;for(let k=i-1;k>=0&&!p;k--)if(autre(L[k][0]))p=L[k][0];for(let k=i+1;k<L.length&&!p;k++)if(autre(L[k][0]))p=L[k][0];
+  if(n===T_)return /Mr Scrooge|tout bas/.test(t)||av===S_||ap===S_||!p?S_:p;if(n===S_)return av===T_?T_:autre(av)?av:ap||null;return av===T_&&aQui(L,i-1)===n?T_:S_};
+const faceAFace=(L,i)=>{const n=L[i][0],a=aQui(L,i);return n===S_?[S_,a]:n===T_?(a===S_?[S_,T_]:[T_,a]):[a,n]};
 async function dit(...L){const box=$('dial'),avant=PAUSE;PAUSE=1;box.classList.add('on');const qui=[...new Set(L.map(l=>l[0]))];qui.forEach(buste);
-  const autres=qui.filter(n=>n!==S_);if(!autres.length)autres.push(null);let droite=autres.find(n=>n!==T_)||autres[0];
-  for(const[n,t]of L){if(n!==S_&&n!==T_)droite=n;let g,d;if(n===S_){g=S_;d=droite||T_}else if(n===T_){if(droite&&droite!==T_){g=T_;d=droite}else{g=S_;d=T_}}else{d=n;g=$('pg').dataset.n===T_&&qui.includes(T_)?T_:S_}
+  for(let q=0;q<L.length;q++){const[n,t]=L[q],[g,d]=faceAFace(L,q);
     pose('g',g);pose('d',d);$('pg').classList.toggle('parle',n===g);$('pd').classList.toggle('parle',n===d);$('nom').textContent=LES[n]||n;$('nom').className=n===g?'g':'d';const z=$('dit');z.textContent='';
     let fini=false,i=0,bouche=0;const e=n===g?$('pg'):$('pd');const muet=n==='futur';const tic=setInterval(()=>{i+=2;z.textContent=t.slice(0,i);bouche++;if(!muet)e.style.setProperty('--f',bouche%4<2?0:2);if(i>=t.length){clearInterval(tic);fini=true;e.style.setProperty('--f',0);box.classList.add('pret')}},34);box.classList.remove('pret');
     await attendTape();if(!fini){clearInterval(tic);z.textContent=t;e.style.setProperty('--f',0);box.classList.add('pret');await attendTape()}}
