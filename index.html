@@ -104,6 +104,13 @@ body.th #film::before{display:none}#sous.haut{bottom:auto;top:0;padding:calc(9.5
 .vue.trois{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.vue.trois u{position:absolute;inset:0;overflow:hidden}.vue.trois.mir u{transform:scaleX(-1)}.vue.trois img,.vue.trois.mir img{width:300%;object-fit:fill;transform:translateX(calc(var(--f,0)*-33.3333%))}
 #dit s{text-decoration:none;color:transparent}
 @media (max-aspect-ratio:3/2){.vue{height:calc(92vh*var(--h,1))}.vue.dessin{width:calc(66vh*var(--h,1));height:calc(88vh*var(--h,1))}#pg .vue{left:-7vw}#pd .vue{right:-7vw}#pg .vue.dessin{left:-1.5vw}#pd .vue.dessin{right:-1.5vw}}
+
+/* manette : le bouton visé, et les pastilles des touches */
+.vise{outline:3px solid #ffd27a!important;outline-offset:3px!important;box-shadow:0 0 0 6px rgba(20,10,26,.75),0 0 26px 8px rgba(255,190,90,.6)!important}
+.valise .boite .vise{outline:calc(var(--u)*7) solid #e08a1e!important;outline-offset:calc(var(--u)*3)!important;box-shadow:0 0 calc(var(--u)*40) calc(var(--u)*10) rgba(240,160,50,.55)!important}
+.touche{display:none;position:absolute;right:-7px;bottom:-7px;min-width:1.5em;height:1.5em;box-sizing:border-box;padding:0 .3em;border-radius:1em;font:700 13px/1.5em system-ui,sans-serif;text-align:center;letter-spacing:0;color:#f8ecd0;background:#2a1638;box-shadow:0 0 0 1.5px #e8c77e,0 2px 5px rgba(0,0,0,.6);z-index:3}
+body.manette .touche{display:block}#hud .touche{right:auto;left:50%;bottom:-13px;transform:translateX(-50%)}#act .touche{right:0;bottom:0;font-size:16px}#passer .touche{position:static;display:none;margin-left:.5em;box-shadow:none;background:rgba(232,199,126,.22)}body.manette #passer .touche{display:inline-block}#boite .touche{right:1.6em;bottom:.5em;opacity:0;font-size:12px}body.manette #dial.pret #boite .touche{opacity:1}body.manette #boite::after{right:.7em}
+body.manette #pan .x::after,body.manette #pan .clef::after,body.manette #pan .fermer::after{content:var(--mB);position:absolute;right:-6px;bottom:-6px;width:1.5em;height:1.5em;border-radius:1em;font:700 13px/1.5em system-ui,sans-serif;color:#f8ecd0;background:#2a1638;box-shadow:0 0 0 1.5px #e8c77e}body.manette #pan .x{position:relative}
 </style>
 </head>
 <body>
@@ -119,6 +126,6 @@ body.th #film::before{display:none}#sous.haut{bottom:auto;top:0;padding:calc(9.5
 <div id="titre"><h1><img id="logo" src="a/logo.webp" alt="Scrooge — Il faut sauver Noël" width="1300" height="817"></h1><button id="suite" class="or" disabled hidden>Charger partie<small></small></button><button id="jouer" disabled>Nouvelle partie</button></div>
 
 <script src="js/maison.js"></script>
-<script src="js/maps.js"></script><script src="js/recit.js"></script><script src="js/scene.js"></script><script src="js/sons.js"></script><script src="js/theatre.js"></script><script src="js/cine.js"></script><script src="js/jeu.js"></script><script src="js/plan.js"></script>
+<script src="js/maps.js"></script><script src="js/recit.js"></script><script src="js/scene.js"></script><script src="js/sons.js"></script><script src="js/theatre.js"></script><script src="js/cine.js"></script><script src="js/jeu.js"></script><script src="js/plan.js"></script><script src="js/manette.js"></script>
 </body>
 </html>
