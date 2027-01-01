@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid #fff}
 
 #grosb.dessin{aspect-ratio:auto;background-size:contain;background-position:50% 100%;-webkit-mask:none;mask:none}#grosb.dessin{width:80vh;margin-left:-40vh;bottom:-22vh;height:118vh}#grosb{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 #boite{position:absolute;left:50%;bottom:calc(3vh + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(64vw,760px);box-sizing:border-box;min-height:28vh;padding:3.6vh 2em 2.6vh;background:linear-gradient(#f3e6c3,#e2cf9f);color:#2a1a1e;border:3px solid #1b1424;border-radius:16px 30px 14px 26px;box-shadow:0 0 0 2px rgba(239,227,194,.35),0 12px 34px rgba(0,0,0,.6);font-size:clamp(17px,5.2vh,25px);line-height:1.28}
-#nom{position:absolute;top:-1.05em;padding:.12em .9em .18em;background:#2a1830;color:#f4e2a8;border:2px solid #1b1424;border-radius:6px 14px 5px 12px;font:400 clamp(14px,4vh,20px)/1.3 "IM Fell English SC",Georgia,serif}#nom.g{left:1.1em}#nom.d{right:1.1em}
+#nom{animation:none;position:absolute;top:-1.05em;padding:.12em .9em .18em;background:#2a1830;color:#f4e2a8;border:2px solid #1b1424;border-radius:6px 14px 5px 12px;font:400 clamp(14px,4vh,20px)/1.3 "IM Fell English SC",Georgia,serif}#nom.g{left:1.1em}#nom.d{right:1.1em}
 #boite::after{content:"";position:absolute;right:1.1em;bottom:.7em;border:.36em solid transparent;border-top-color:#8c1f24;border-bottom:0;opacity:0}#dial.pret #boite::after{opacity:1;animation:bat .9s infinite}@keyframes bat{50%{transform:translateY(4px)}}
 @media (max-aspect-ratio:3/2){#grosb.dessin{width:66vh;margin-left:-33vh;height:96vh;bottom:-10vh}#boite{width:80vw;min-height:17vh;padding:2.6vh 1.6em 2vh;font-size:clamp(17px,3vh,26px);bottom:1.6vh}#but{max-width:56vw;font-size:clamp(14px,2.3vh,19px)}#nom{font-size:clamp(14px,2.4vh,21px)}#bourse{font-size:clamp(14px,2.5vh,20px)}#sous{font-size:clamp(18px,3.1vh,28px)}#passer{height:44px;font-size:16px}}#choix{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:rgba(8,5,14,.62)}#choix.on{display:flex}#choix button{width:min(70vw,620px);min-height:48px;padding:.55em 1.2em;font:400 clamp(16px,4.9vh,23px)/1.2 "IM Fell English",Georgia,serif;color:#2a1a1e;background:linear-gradient(#f3e6c3,#dcc68f);border:3px solid #1b1424;border-radius:12px 22px 10px 20px;cursor:pointer}
 #pan{position:fixed;inset:0;z-index:11;display:none;place-items:center;background:rgba(8,5,14,.72)}#pan.on{display:grid}#pan section{width:min(94vw,980px);height:min(93vh,620px);box-sizing:border-box;display:flex;flex-direction:column;background:linear-gradient(#f1e3bd,#dcc592);color:#2a1a1e;border:3px solid #1b1424;border-radius:16px 30px 14px 26px;box-shadow:0 0 0 2px rgba(239,227,194,.35),0 16px 50px #000;overflow:hidden}
@@ -98,10 +98,10 @@ body.th #film::before{display:none}#sous.haut{bottom:auto;top:0;padding:calc(9.5
 #pg,#pd{position:absolute;inset:0;pointer-events:none}
 .vue{position:absolute;bottom:0;height:calc(86vh*var(--h,1));aspect-ratio:480/768;opacity:0;transition:opacity .22s linear;will-change:opacity}.vue.la{opacity:1}.vue.part{opacity:0;transition-delay:.2s}
 .vue.dessin{aspect-ratio:auto;width:calc(64vh*var(--h,1))}#pg .vue{left:calc(1vw + env(safe-area-inset-left))}#pd .vue{right:calc(1vw + env(safe-area-inset-right))}
-.vue i,.vue b{position:absolute;inset:0;display:block;transform-origin:50% 100%}.vue i{transform:scale(.965);transition:transform .35s ease-out;will-change:transform}.vue.parle i{transform:scale(1.015)}.vue.cause b{animation:cause .84s infinite ease-in-out}
+.vue i,.vue b{position:absolute;inset:0;display:block;transform-origin:50% 100%;will-change:transform;backface-visibility:hidden}.vue i{transform:scale(.965);transition:transform .35s ease-out;will-change:transform}.vue.parle i{transform:scale(1.015)}.vue.cause b{animation:cause .84s infinite ease-in-out}
 @keyframes cause{50%{transform:translateY(.7vh) rotate(.35deg)}}
-.vue img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.vue.mir img{transform:scaleX(-1)}
-.vue.trois{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.vue.trois u{position:absolute;inset:0;overflow:hidden}.vue.trois.mir u{transform:scaleX(-1)}.vue.trois img,.vue.trois.mir img{width:300%;object-fit:fill;transform:translateX(calc(var(--f,0)*-33.3333%))}
+.vue canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}.vue.mir canvas{transform:scaleX(-1)}
+.vue.trois{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}.vue.trois u{position:absolute;inset:0;overflow:hidden}.vue.trois.mir u{transform:scaleX(-1)}.vue.trois canvas,.vue.trois.mir canvas{width:300%;object-fit:fill;transform:translateX(calc(var(--f,0)*-33.3333%))}
 #dit s{text-decoration:none;color:transparent}
 @media (max-aspect-ratio:3/2){.vue{height:calc(92vh*var(--h,1))}.vue.dessin{width:calc(66vh*var(--h,1));height:calc(88vh*var(--h,1))}#pg .vue{left:-7vw}#pd .vue{right:-7vw}#pg .vue.dessin{left:-1.5vw}#pd .vue.dessin{right:-1.5vw}}
 
@@ -113,6 +113,12 @@ body.manette .touche{display:block}#hud .touche{right:auto;left:50%;bottom:-13px
 body.manette #pan .x::after,body.manette #pan .clef::after,body.manette #pan .fermer::after{content:var(--mB);position:absolute;right:-6px;bottom:-6px;width:1.5em;height:1.5em;border-radius:1em;font:700 13px/1.5em system-ui,sans-serif;color:#f8ecd0;background:#2a1638;box-shadow:0 0 0 1.5px #e8c77e}body.manette #pan .x{position:relative}
 /* l'argent en chiffres bien lisibles */
 #bourse span,.vente .case small,.vente .fiche small{font-family:"Noto Serif Variable",Georgia,serif!important;font-variant-numeric:lining-nums;letter-spacing:0}
+
+/* textes des cinématiques : la bande sombre ne bouge jamais, seules les lettres apparaissent */
+#sous,#sous.haut{background:none;text-shadow:0 0 3px #000,0 2px 3px #000,0 0 10px #000,0 0 20px #000,0 0 30px rgba(0,0,0,.8)}
+#film.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:27vh;background:linear-gradient(transparent,rgba(0,0,0,.78) 62%);z-index:3;pointer-events:none}
+#sous>*{animation:mot .22s ease-out}@keyframes mot{from{opacity:0}}
+#boite{transition:none}
 </style>
 </head>
 <body>
