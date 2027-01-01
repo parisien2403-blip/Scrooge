@@ -2,7 +2,8 @@
 const LES={bonscrooge:'Scrooge',timmy:'Timmy',marley:'Marley',ignorance:'Ignorance',misere:'Misère',bob:'Bob Cratchit',passe:'Le Fantôme du Noël Passé',present:'Le Fantôme du Noël Présent',futur:'Le Fantôme du Noël Futur',fezziwig:'Fezziwig',fanny:'Fanny',ecolier:'Ebenezer, 9 ans',belle:'Belle',fred:'Fred, le neveu',arthur:'Arthur, l’allumeur de réverbères',silas:'Le vieux Joe',vieille:'La vieille Maggie',orphelin:'Un orphelin',lily:'Lily',allumettes:'La petite aux allumettes',barnabe:'Barnabé',poissonniere:'Mrs Gill, la poissonnière',marrons:'Sam, aux marrons chauds',jouets:'Mr Tock, aux jouets',fleuriste:'Rose, la fleuriste',pain:'Mrs Crumb, la boulangère',agatha:'Agatha',omalley:'L’agent O’Malley',nellie:'Nellie',vielle:'Walter, le violoneux',martha:'Martha Cratchit',charles:'Charles, le balayeur',briggs:'Le sergent Briggs',vieux:'Le père Amos',garrick:'Sir Garrick',thomas:'Thomas, le ramoneur',ada:'Ada',beatrice:'Lady Beatrice',clara:'Miss Clara',coldwell:'Mr Coldwell',fitzroy:'Mr Fitzroy',pip:'Pip',timothy:'Jack, le crieur de journaux',perkins:'L’agent Perkins',bequille:'Gabriel, l’ancien marin',edward:'Edward'};
 
 // prix en pence : 12 pence = 1 shilling, 20 shillings = 1 livre
-const prix=d=>{const l=Math.floor(d/240),s=Math.floor(d%240/12),p=d%12,t=[];if(l)t.push(l+' £');if(s)t.push(s+' s');if(p||!t.length)t.push(p+' d');return t.join(' ')};
+// une seule monnaie, facile à lire : des pièces
+const prix=d=>String(d).replace(/\B(?=(\d{3})+$)/g,'\u202f')+(d>1?' pièces':' pièce');
 // genre : a aliment, o accessoire, t trésor de l'histoire
 const OBJ={
  pudding:{n:'Plum-pudding',g:'a',p:30,d:'Une boule noire, lourde comme un boulet de canon, piquée de raisins et nouée dans son torchon.',h:'On le prépare cinq semaines à l’avance. Chacun doit remuer la pâte d’est en ouest en faisant un vœu.'},
@@ -103,8 +104,8 @@ const ETAPES=[
   etape()}}},
 {id:'allumette',ch:2,t:'Voir la petite aux allumettes, à Cornhill',map:'cornhill',pnj:'allumettes',parle:{async allumettes(){
   await dit(['allumettes','Plus une seule ne s’allume, monsieur. J’ai essayé toute la boîte.'],['allumettes','Il m’en reste une, dans ma poche. Mais celle-là, je la garde. Pour cette nuit, quand il fera vraiment froid.']);
-  const c=await demande(['Je t’en donne une livre !','Et si, cette nuit, tu n’avais pas froid du tout ?','Nous en avons besoin pour sauver Noël.']);
-  if(c===0)await dit(['allumettes','Une livre… Mais elle ne me réchauffera pas, votre livre, monsieur. Pas cette nuit.'],[T_,'Mr Scrooge… Ce n’est pas une question d’argent.']);
+  const c=await demande(['Je t’en donne cent pièces !','Et si, cette nuit, tu n’avais pas froid du tout ?','Nous en avons besoin pour sauver Noël.']);
+  if(c===0)await dit(['allumettes','Cent pièces… Mais elles ne me réchaufferont pas, monsieur. Pas cette nuit.'],[T_,'Mr Scrooge… Ce n’est pas une question d’argent.']);
   if(c===2)await dit(['allumettes','Noël, c’est surtout pour les autres, monsieur.'],[T_,'(tout bas) Demandez-lui où elle dort.']);
   await dit([S_,'Au numéro 12, la maison des Cratchit. On y est serré, on y est bruyant, et il y a un feu énorme. Dis que tu viens de ma part.'],['allumettes','Vraiment ? Cette nuit ? … Alors tenez. Je n’en ai plus besoin.']);
   donne('allumette');etape()}}},
@@ -133,7 +134,7 @@ const ETAPES=[
   etape()}}},
 {id:'joe',ch:4,t:'Retrouver la cloche chez le vieux Joe, à Seven Dials',map:'joe',pnj:'silas',parle:{async silas(){
   await dit(['silas','Une cloche ? J’en ai huit, mon bon monsieur, et toutes pareilles. Deux enfants me les ont laissées. Ils n’ont même pas voulu d’argent.'],[S_,'Huit ! Ils ont caché la vraie au milieu des fausses.'],[T_,'La vraie est plus lourde, j’en suis sûr. Elle porte tout ce qui n’est pas encore arrivé.'],['silas','J’ai une balance. Mais elle est fragile, elle ne fera que deux pesées. Et je n’en vends qu’une !']);
-  if(!await enigme('balance'))return;await dit(['silas','Celle-là ? Trois shillings. Et je ne veux plus jamais voir ces deux gamins. Ils m’ont regardé comme… comme si c’était moi, le voleur.']);payer(Math.min(V.or,36));donne('cloche');await dit([T_,'Mr Scrooge… Ils auraient pu la jeter dans la Tamise. Ils l’ont laissée là où on pouvait la trouver.'],[S_,'… Tu crois qu’ils voulaient qu’on les suive ?']);etape()}}},
+  if(!await enigme('balance'))return;await dit(['silas','Celle-là ? Trente-six pièces. Et je ne veux plus jamais voir ces deux gamins. Ils m’ont regardé comme… comme si c’était moi, le voleur.']);payer(Math.min(V.or,36));donne('cloche');await dit([T_,'Mr Scrooge… Ils auraient pu la jeter dans la Tamise. Ils l’ont laissée là où on pouvait la trouver.'],[S_,'… Tu crois qu’ils voulaient qu’on les suive ?']);etape()}}},
 {id:'tombe',ch:4,t:'Rendre la cloche au Fantôme du Noël Futur',map:'cimetiere',pnj:'futur',parle:{async futur(){prend('cloche');await CINE.tombe();etape();await peupler()}}},
 {id:'enfants',ch:4,t:'Ignorance et Misère sont là. Approcher doucement.',map:'cimetiere',pnj:'ignorance',parle:{ignorance:()=>finale(),misere:()=>finale()}},
 {id:'matin',ch:5,t:'Le matin de Noël. Aller chez les Cratchit.',map:'cratchit',pnj:'bob',parle:{async bob(){['pudding','marrons','houx'].forEach(prend);await CINE.fin();etape()}}},

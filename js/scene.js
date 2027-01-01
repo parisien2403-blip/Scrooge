@@ -67,7 +67,7 @@ function sacoche(){if(PAUSE||busy)return;PAUSE=1;const p={a:Object.keys(V.sac).s
 function fermeValise(){const v=$('pan');v.className='';v.innerHTML='';v.removeAttribute('style');VAL=null;PAUSE=0}
 function valise(){const v=$('pan'),L=innerWidth/innerHeight>1.45,W=L?2860:1779,H=L?1300:2072,opt=VAL.o==='options';v.className='on valise '+(L?'large':'haute');v.innerHTML='';v.style.setProperty('--u',`min(${100/W}vw,${100/H}vh)`);const fond=`url(a/menu_${L?'l':'c'}${opt?'o':''}.webp)`;v.style.setProperty('--fond',fond);
   const b=el('div','boite');v.append(b);const u=n=>`calc(var(--u)*${n})`,pose=(e,x,y,w,h)=>{Object.assign(e.style,{position:'absolute',left:u(x),top:u(y),width:u(w),height:u(h)});b.append(e);return e};b.style.width=u(W);b.style.height=u(H);
-  const dy=L?-60:0,t=el('div','titre');t.append(el('b','','Notre sac'),el('span','',prix(V.or)+' en monnaie'));pose(t,205,245+dy,300,125);
+  const dy=L?-60:0,t=el('div','titre');t.append(el('b','','Notre sac'),el('span','',prix(V.or)));pose(t,205,245+dy,300,125);
   const x=el('button','clef');x.setAttribute('aria-label','Fermer le sac');x.onclick=fermeValise;pose(x,(L?1081:0)+1480,215+dy,160,150);
   const nb=g=>Object.keys(V.sac).filter(k=>V.sac[k]&&OBJ[k].g===g).length,k=L?1.18:1;
   ONGLETS.forEach(([id,n],i)=>{const e=el('button','onglet'+(VAL.o===id?' la':'')+(i?'':' un'));e.append(el('i'),el('span','',n));const c=i<3?nb(id):0;if(c)e.append(el('em','',c));e.setAttribute('aria-pressed',VAL.o===id);e.style.setProperty('--k',k);e.onclick=()=>{if(VAL.o===id)return;BRUITS.un('papier',.35);VAL={o:id,sel:null};valise()};pose(e,L?590+i*352:[235,500,765,1036,1300][i],L?242:418,240*k,96*k)});
