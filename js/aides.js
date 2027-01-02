@@ -26,7 +26,7 @@ async function gagne(n,a){V.aide[n]=1;if(a.gain.p){V.or+=a.gain.p;son_.piece()}e
     t.append(q,el('small','','Portraits : '+aide_().length+' sur '+PORTRAITS.length));const b=el('button','or','Continuer'),z=el('div','bts');z.append(b);t.append(z);c.append(i,t);[784,988,1175,1568].forEach((f,k)=>son_.note(f,.9,.09,k*.12));const f=()=>{c.ferme();r()};b.onclick=f;document.querySelector('#pan .x').onclick=f})}
 // --- les objets perdus, posés par terre
 let SOL_=[];const OBT={};
-function poseObjets(){SOL_=[];if(!V.tim)return;for(const n in AIDES){const a=AIDES[n];if(!a.o||a.m!==cur||V.aide[n]||V.sac[a.o])continue;const[x,y,z]=pres(a.x,a.y),s={o:a.o,n,x,y,z};SOL_.push(s);
+function poseObjets(){SOL_=[];if(!V.tim)return;for(const n in AIDES){const a=AIDES[n];if(!a.o||a.m!==cur||V.aide[n]||V.sac[a.o])continue;const[x,y,z]=pres(a.x,a.y,palier(a.x,a.y)),s={o:a.o,n,x,y,z};SOL_.push(s);
   if(OBT[a.o])S['o_'+a.o]=OBT[a.o];else loadImg('a/o_'+a.o+'.webp').then(i=>{OBT[a.o]=S['o_'+a.o]={t:tex(i,false,true),W:i.width,H:i.height,w:i.width,h:i.height,c:1,m:i.width/.66,e:1,x:i.width/2,y:i.height*.93,o:.36}}).catch(()=>{})}}
 async function ramasse(s){PAUSE=1;son_.note(1175,.5,.09);son_.note(1568,.7,.08,.12);
   await new Promise(r=>{const c=panneau('Trouvé !','trouve'),b=el('button','or','Ramasser');fiche_(c,s.o,[b]);const f=()=>{c.ferme();r()};b.onclick=f;document.querySelector('#pan .x').onclick=f});
