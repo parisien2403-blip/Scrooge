@@ -20,7 +20,7 @@ const MAN={x:0,y:0};window.MAN=MAN;
    if(g.mapping!=='standard'&&g.axes.length>9){const h=g.axes[9];[[-1,12],[-.714,12,15],[-.428,15],[-.143,15,13],[.143,13],[.428,13,14],[.714,14],[1,14,12]].forEach(([v,...q])=>{if(Math.abs(h-v)<.07)q.forEach(i=>o.b[i]=1)})}}return o}
  // --- ce qui est à l'écran, du plus proche au plus lointain
  const ouvert=(id,c='on')=>$(id).classList.contains(c);
- function ou(){if($('err').classList.contains('on'))return'err';if(document.getElementById('maison')&&!document.querySelector('#maison.fini'))return'maison';if(ouvert('choix'))return'choix';if(ouvert('voy'))return'voy';if(ouvert('pan'))return CARTE?'carte':document.querySelector('#pan .volet')?'volet':'pan';if(!ouvert('titre','parti'))return'titre';if($('chap').onclick)return'chap';if(suivant||ouvert('dial'))return'dial';if(film_.classList.contains('on'))return'film';return lance?'jeu':''}
+ function ou(){if($('err').classList.contains('on'))return'err';if(document.getElementById('maison')&&!document.querySelector('#maison.fini'))return'maison';if(ouvert('choix'))return'choix';if(ouvert('voy'))return'voy';if(ouvert('pan'))return CARTE?'carte':document.querySelector('#pan .volet')?'volet':'pan';if($('chap').onclick)return'chap';if(!ouvert('titre','parti'))return'titre';if(suivant||ouvert('dial'))return'dial';if(film_.classList.contains('on'))return'film';return lance?'jeu':''}
  const racine=c=>c==='volet'?document.querySelector('#pan .volet'):$(c);
  const liste=c=>[...racine(c).querySelectorAll('button,[role=slider]')].filter(e=>!e.disabled&&e.offsetWidth&&!e.matches('.x,.clef,.fermer,.creux'));
  const centre=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2,r]};
