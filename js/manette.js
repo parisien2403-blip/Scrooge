@@ -30,7 +30,7 @@ const MAN={x:0,y:0};window.MAN=MAN;
   if(vise&&l.includes(vise))return;let b=null,bd=1e9;for(const e of l){const[x,y]=centre(e),d=Math.hypot(x-vx,y-vy);if(d<bd){bd=d;b=e}}lache();pointe(b,1)}
  function va_vers(c,dx,dy){if(!vise)return;if(vise.getAttribute('role')==='slider'&&dx){vise.dispatchEvent(new KeyboardEvent('keydown',{key:dx>0?'ArrowRight':'ArrowLeft'}));return}
   // options : on descend simplement la page, réglage après réglage
-  const op=c==='pan'&&$('pan').querySelector('.curseur');if(op&&dy){const l=[$('pan').querySelector('.onglet.la'),...liste(c).filter(e=>!e.matches('.onglet'))],i=vise.matches('.onglet')?0:l.indexOf(vise),e=l[i+dy];if(e)pointe(e);return}
+  const op=c==='pan'&&$('pan').querySelector('.curseur');if(op&&dy){const l=[...(VAL&&VAL.titre?[]:[$('pan').querySelector('.onglet.la')]),...liste(c).filter(e=>!e.matches('.onglet'))],i=vise.matches('.onglet')?(VAL&&VAL.titre?-1:0):l.indexOf(vise),e=l[i+dy];if(e)pointe(e);return}
   const[x,y,r]=centre(vise);let b=null,bd=1e9;for(const e of liste(c)){if(e===vise)continue;const[a,o,q]=centre(e),av=dx?(a-x)*dx:(o-y)*dy;if(av<4)continue;
     // écart de côté : nul si les deux boutons se chevauchent sur l'autre axe
     const co=dx?Math.max(0,q.top-r.bottom,r.top-q.bottom):Math.max(0,q.left-r.right,r.left-q.right),fin=dx?Math.abs(o-y):Math.abs(a-x);const bord=dx?(dx>0?q.left-r.right:r.left-q.right):(dy>0?q.top-r.bottom:r.top-q.bottom);if(bord<-Math.min(dx?r.width:r.height,dx?q.width:q.height)*.5)continue;const d=Math.max(0,bord)+co*2.4+fin*.25;if(d<bd){bd=d;b=e}}if(b)pointe(b)}

@@ -2,8 +2,9 @@
 const CLE='chant-de-noel-1848',V={et:0,or:1200,sac:{},vu:{},tim:0,matin:0};
 const E_=()=>ETAPES[Math.min(V.et,ETAPES.length-1)],dors=ms=>new Promise(r=>setTimeout(r,ms));
 let PAUSE=0,CINEMA=null,TIM=null,PISTE=null,OMBRES=[];
-const memo={lit(){try{return JSON.parse(localStorage.getItem(CLE))}catch(e){return null}},ecrit(v){try{localStorage.setItem(CLE,JSON.stringify(v));return true}catch(e){return false}}};
-const sauve=()=>memo.ecrit({v:V,m:cur,x:P.x,y:P.y,t:Date.now()});
+// la partie en cours se garde toute seule ; les quatre sauvegardes ne changent que si le joueur le demande (k = 1 à 4)
+const memo={cle:k=>k?CLE+'-'+k:CLE,lit(k){try{const g=JSON.parse(localStorage.getItem(memo.cle(k)));return g&&g.v?g:null}catch(e){return null}},ecrit(v,k){try{localStorage.setItem(memo.cle(k),JSON.stringify(v));return true}catch(e){return false}},efface(k){try{localStorage.removeItem(memo.cle(k))}catch(e){}}};
+const etat_=()=>({v:V,m:cur,x:P.x,y:P.y,t:Date.now()}),sauve=()=>memo.ecrit(etat_());
 // --- réglages du joueur (gardés à part de la partie)
 const REG={q:'auto',mu:.7,ef:.6};try{Object.assign(REG,JSON.parse(localStorage.getItem('scrooge-reglages'))||{})}catch(e){}
 const noteReg=()=>{son.volume=REG.mu;son.muted=!REG.mu;if(son_.m)son_.m.gain.value=REG.ef*1.6;try{localStorage.setItem('scrooge-reglages',JSON.stringify(REG))}catch(e){}};
@@ -69,13 +70,16 @@ const ONGLETS=[['a','À manger'],['o','Objets'],['t','Souvenirs'],['carnet','Car
 let VAL=null;
 function sacoche(){if(PAUSE||busy)return;PAUSE=1;const p={a:Object.keys(V.sac).some(k=>V.sac[k]&&OBJ[k].g==='a')?'a':Object.keys(V.sac).some(k=>V.sac[k]&&OBJ[k].g==='t')?'t':'carnet'}.a;BRUITS.un('grince',.16);BRUITS.un('papier',.35,0,1,0,.12);VAL={o:p,sel:null};valise()}
 function fermeValise(){const v=$('pan');v.className='';v.innerHTML='';v.removeAttribute('style');VAL=null;PAUSE=0}
-function valise(){const v=$('pan'),L=innerWidth/innerHeight>1.45,W=L?2860:1779,H=L?1300:2072,opt=VAL.o==='options';v.className='on valise '+(L?'large':'haute');v.innerHTML='';v.style.setProperty('--u',`min(${100/W}vw,${100/H}vh)`);const fond=`url(a/menu_${L?'l':'c'}${opt?'o':''}.webp)`;v.style.setProperty('--fond',fond);
+// menus ouverts depuis la page de garde
+function menuTitre(o){if(PAUSE)return;PAUSE=1;BRUITS.un('papier',.35);VAL={o,sel:null,titre:1};valise()}
+function valise(){const v=$('pan'),L=innerWidth/innerHeight>1.45,W=L?2860:1779,H=L?1300:2072,opt=VAL.o==='options';v.className='on valise '+(L?'large':'haute');v.innerHTML='';v.style.setProperty('--u',`min(${100/W}vw,${100/H}vh)`);const fond=`url(a/menu_${L?'l':'c'}${opt?'o':''}.webp)`;v.style.setProperty('--fond',fond);v.style.zIndex=VAL.titre?21:'';
   const b=el('div','boite');v.append(b);const u=n=>`calc(var(--u)*${n})`,pose=(e,x,y,w,h)=>{Object.assign(e.style,{position:'absolute',left:u(x),top:u(y),width:u(w),height:u(h)});b.append(e);return e};b.style.width=u(W);b.style.height=u(H);
-  const dy=L?-60:0,t=el('div','titre');t.append(el('b','','Notre sac'),el('span','',prix(V.or)));pose(t,205,245+dy,300,125);
-  const x=el('button','clef');x.setAttribute('aria-label','Fermer le sac');x.onclick=fermeValise;pose(x,(L?1081:0)+1480,215+dy,160,150);
+  const dy=L?-60:0,t=el('div','titre');if(VAL.titre||VAL.o==='sauv')t.append(el('b','',opt?'Réglages':VAL.o==='neuve'?'Nouvelle':'Mes parties'));else t.append(el('b','','Notre sac'),el('span','',prix(V.or)));pose(t,205,245+dy,300,125);
+  const x=el('button','clef');x.setAttribute('aria-label','Fermer');x.onclick=()=>{if(VAL.o==='sauv'&&!VAL.titre){VAL={o:'options',sel:null};valise()}else fermeValise()};pose(x,(L?1081:0)+1480,215+dy,160,150);
   const nb=g=>Object.keys(V.sac).filter(k=>V.sac[k]&&OBJ[k].g===g).length,k=L?1.18:1;
-  ONGLETS.forEach(([id,n],i)=>{const e=el('button','onglet'+(VAL.o===id?' la':'')+(i?'':' un'));e.append(el('i'),el('span','',n));const c=i<3?nb(id):0;if(c)e.append(el('em','',c));e.setAttribute('aria-pressed',VAL.o===id);e.style.setProperty('--k',k);e.onclick=()=>{if(VAL.o===id)return;BRUITS.un('papier',.35);VAL={o:id,sel:null};valise()};pose(e,L?590+i*352:[235,500,765,1036,1300][i],L?242:418,240*k,96*k)});
-  if(opt){options_(pose,L);return}
+  const pan_=VAL.titre?[[VAL.o,{options:'Options',sauv:'Parties',neuve:'Partie'}[VAL.o]]]:VAL.o==='sauv'?[['options','Options'],['sauv','Parties']]:ONGLETS,large_=pan_.length<5;
+  pan_.forEach(([id,n],i)=>{const e=el('button','onglet'+(VAL.o===id?' la':'')+(i?'':' un'));e.append(el('i'),el('span','',n));const c=!large_&&i<3?nb(id):0;if(c)e.append(el('em','',c));e.setAttribute('aria-pressed',VAL.o===id);e.style.setProperty('--k',k);e.onclick=()=>{if(VAL.o===id)return;BRUITS.un('papier',.35);VAL={o:id,sel:null};valise()};pose(e,L?590+i*352:[235,500,765,1036,1300][i],L?242:418,240*k,96*k)});
+  if(opt){options_(pose,L);return}if(VAL.o==='sauv'){sauvegardes_(pose,L);return}if(VAL.o==='neuve'){neuve_(pose,L);return}
   const g=el('div','pages'),f=el('div','fiche');if(L){pose(g,275,412,1060,695);pose(f,1375,412,1010,695)}else{pose(g,285,612,1214,590);pose(f,285,1222,1040,636)}
   if(VAL.o==='carnet'){const c=E_();g.append(el('h3','',(CH_[c.ch]||[''])[0]),el('small','','À faire'),el('p','grand',c.t));const l=c.liste&&c.liste();if(l){const q=el('ul');l.forEach(([t,ok])=>q.append(el('li',ok?'ok':'',t)));g.append(q)}f.append(el('h3','','Déjà accompli'));const q=el('ul');ETAPES.slice(0,V.et).reverse().forEach(e=>q.append(el('li','ok',e.t)));f.append(V.et?q:el('p','','L’histoire commence à peine.'));return}
   const l=Object.keys(V.sac).filter(k=>V.sac[k]&&OBJ[k].g===VAL.o);if(!l.length){g.append(el('p','grand',VIDE[VAL.o]));return}
@@ -86,7 +90,22 @@ function options_(pose,L){const im=(x,y,w,h)=>L?[(x-248)*.85+240,(y-588)*.85+392
   [['mu','Musique',1185,'montre'],['ef','Effets sonores',1284,'roue']].forEach(([c,n,y,img])=>{const e=pose(el('div','curseur '+img),...so(696,y-46,647,92)),p=el('div','plein'),b=el('div','bouton');e.append(p,b);e.tabIndex=0;e.setAttribute('role','slider');e.setAttribute('aria-label',n);e.setAttribute('aria-valuemin',0);e.setAttribute('aria-valuemax',100);
     const mont=v=>{REG[c]=Math.round(Math.max(0,Math.min(1,v))*50)/50;e.style.setProperty('--v',REG[c]);e.setAttribute('aria-valuenow',Math.round(REG[c]*100))};mont(REG[c]);const lit=ev=>{const r=e.getBoundingClientRect();mont(((ev.clientX-r.left)/r.width*647-49)/552);noteReg()};
     e.onpointerdown=ev=>{e.setPointerCapture(ev.pointerId);lit(ev);e.onpointermove=lit};e.onpointerup=e.onpointercancel=()=>{e.onpointermove=null;if(c==='ef')son_.note(880,.5,.1)};e.onkeydown=ev=>{const d={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1}[ev.key];if(d){mont(REG[c]+d);noteReg();ev.preventDefault()}}});
-  const r=el('button','retour');r.setAttribute('aria-label','Revenir au menu');r.onclick=()=>{sauve();$('noir').style.transition='opacity .3s';location.reload()};pose(r,...(L?[1490,830,555,200]:[610,1660,555,200]))}
+  // on recouvre le texte peint avec le papier vierge, pour y écrire ce qui convient
+  const gomme=(x,y,w,h)=>{const g=el('div');Object.assign(g.style,{background:`url(a/menu_${L?'l':'c'}.webp) no-repeat`,backgroundSize:`calc(var(--u)*${L?2860:1779}) calc(var(--u)*${L?1300:2072})`,backgroundPosition:`calc(var(--u)*${-x}) calc(var(--u)*${-y})`,pointerEvents:'none'});pose(g,x,y,w,h)};
+  if(VAL.titre){gomme(...(L?[236,748,1150,300]:[246,1385,1166,251]));if(!L)gomme(246,1630,340,70)}
+  else{gomme(...(L?[378,892,960,86]:[398,1528,880,106]));pose(el('p','mot','Quatre sauvegardes pour garder ta partie à l’abri.'),...(L?[392,884,900,60]:[404,1552,860,60]));const s=el('button','garder','Sauvegarder');s.onclick=()=>{BRUITS.un('papier',.35);VAL={o:'sauv',sel:null};valise()};pose(s,...(L?[392,956,520,104]:[262,1700,340,112]))}
+  const r=el('button','retour');r.setAttribute('aria-label','Revenir au menu');r.onclick=()=>{if(VAL.titre)return fermeValise();sauve();$('noir').style.transition='opacity .3s';location.reload()};pose(r,...(L?[1490,830,555,200]:[610,1660,555,200]))}
+// --- les quatre sauvegardes
+function sauvegardes_(pose,L){const g=el('div','pages sauves');pose(g,...(L?[275,412,2105,690]:[285,600,1100,1240]));const charge=VAL.titre;
+  for(let k=1;k<=4;k++){const s=memo.lit(k),c=el('div','sauve'+(s?'':' libre')),b=el('div','bts');c.append(el('b','num',k));const t=el('div','quoi');c.append(t);
+    if(s){const e=ETAPES[Math.min(s.v.et,ETAPES.length-1)];t.append(el('strong','',s.v.matin?'Le matin de Noël':(CH_[e.ch]||[''])[0]),el('span','',(MAPS[s.m]||{title:''}).title+' · '+prix(s.v.or)),el('small','',new Date(s.t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})))}else t.append(el('strong','','Emplacement libre'),el('small','',charge?'Aucune partie ici.':'Prêt à garder ta partie.'));
+    const bt=(n,f,cl)=>{const q=el('button',cl||'',n);q.onclick=f;b.append(q)},redit=()=>{const y=g.scrollTop;valise();const n=document.querySelector('.sauves');if(n)n.scrollTop=y},garde=()=>{const ok=memo.ecrit(etat_(),k);BRUITS.un('papier',.45);VAL.sel=null;VAL.fait=ok?k:-k;redit()};
+    if(VAL.sel===k+'e'){t.append(el('em','','Effacer pour toujours ?'));bt('Oui, effacer',()=>{memo.efface(k);VAL.sel=null;VAL.fait=0;BRUITS.un('papier',.45);redit();suites()},'rouge');bt('Non',()=>{VAL.sel=null;redit()})}
+    else if(VAL.sel===k+'r'){t.append(el('em','','Remplacer cette partie ?'));bt('Oui, remplacer',garde);bt('Non',()=>{VAL.sel=null;redit()})}
+    else{if(VAL.fait===k)t.append(el('em','ok','✓ Partie sauvegardée'));if(VAL.fait===-k)t.append(el('em','','La sauvegarde n’a pas pu se faire.'));
+      if(charge&&s)bt('Charger',()=>{memo.ecrit(s);fermeValise();jouer(false)});if(!charge)bt(s?'Remplacer':'Sauvegarder ici',()=>{if(s){VAL.sel=k+'r';VAL.fait=0;redit()}else garde()});if(s)bt('Effacer',()=>{VAL.sel=k+'e';VAL.fait=0;redit()},'rouge')}
+    c.append(b);g.append(c)}}
+function neuve_(pose,L){const g=el('div','pages neuve');pose(g,...(L?[275,412,1900,690]:[285,612,1214,1000]));const s=memo.lit(),b=el('div','bts'),bt=(n,f)=>{const q=el('button','',n);q.onclick=f;b.append(q)};g.append(el('h3','','Commencer une nouvelle partie ?'),el('p','','Ta partie en cours ('+((CH_[ETAPES[Math.min(s.v.et,ETAPES.length-1)].ch]||[''])[0])+') sera remplacée. Tes quatre sauvegardes, elles, ne bougent pas.'),b);bt('Annuler',fermeValise);bt('Commencer',()=>{fermeValise();jouer(true)})}
 addEventListener('resize',()=>{if(VAL)valise()});
 const GOUTS={pudding:'Noir, dense, brûlant. J’ai vécu soixante ans sans ça. Soixante ans !',marrons:'Aïe ! Chaud ! … Et voilà, je me suis encore brûlé la langue.',pain:'Il y avait onze raisins. Je ne compte pas, je constate.',miche:'Une bouchée de ceci, et l’on comprend pourquoi les gens se battent pour le pain.',tourte:'Cinquième année. Ma chance tient toujours.',hareng:'Il me suivra jusqu’à demain, celui-là.',huitres:'On dirait la mer, en beaucoup plus poli.',soupe:'La cuillère tient debout. C’est à cela qu’on reconnaît les bonnes maisons.',bishop:'Hou ! Voilà qui réchaufferait même Marley.'};
 // --- Timmy suit Scrooge
